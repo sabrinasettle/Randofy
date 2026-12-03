@@ -2,9 +2,10 @@ import { createPortal } from "react-dom";
 import { createArtists } from "../../../utils/createArtists.js";
 import { useStyleContext } from "../../../context/style-context.js";
 import { useHistoryContext } from "../../../context/history-context.js";
+import CloseDetailsButton from "../CloseDetailsButton";
 import AudioPlayer from "../AudioPlayer/AudioPlayer.jsx";
 import ScrollingTitle from "../../ui/ScrollingTitle.jsx";
-import { ArrowRight, ArrowLeft, X } from "lucide-react";
+import { ArrowRight, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import AudioFeatureTabs from "../AudioFeatureTabs.jsx";
 
@@ -69,12 +70,7 @@ export default function HistoryView() {
                     <ArrowRight size={iconSize} />
                   </button>
                 </div>
-                <button
-                  onClick={() => historyContext.closeDetails()}
-                  className=" text-gray-600 hover:text-gray-700 hover:bg-gray-200 p-2 rounded-sm"
-                >
-                  <X size={iconSize} />
-                </button>
+                <CloseDetailsButton onClose={historyContext.closeDetails} iconSize={iconSize} />
               </div>
             </div>
 
