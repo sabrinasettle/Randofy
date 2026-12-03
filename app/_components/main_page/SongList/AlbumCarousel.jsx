@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useStyleContext } from "../../../context/style-context";
 import { useMusicContext } from "../../../context/music-context";
 
-export default function AlbumCarousel({}) {
+export default function AlbumCarousel() {
   const mountRef = useRef(null);
   const { isMobile } = useStyleContext();
   const { musicContext } = useMusicContext();
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const songs = useMemo(
-    () => musicContext.currentSongs,
-    [musicContext.currentSongs],
-  );
+  const songs = musicContext.currentSongs;
 
   const [hasMounted, setHasMounted] = useState(false);
   useEffect(() => setHasMounted(true), []);
@@ -52,9 +49,10 @@ export default function AlbumCarousel({}) {
 
     const loader = new THREE.TextureLoader();
     const planes = [];
-    const planeScales = [];
+    const loadedPlanes = [];
 
     const planeSize = isMobile ? 2.3 : 2.8;
+    const geometry = new THREE.PlaneGeometry(planeSize, planeSize);
     const unActivePlaneSize = isMobile ? 2 : 2.4;
     const baseSpacing = planeSize * 0.3;
     const extraGap = isMobile ? 1.8 : 2;
@@ -69,17 +67,14 @@ export default function AlbumCarousel({}) {
     setIsLoading(totalToLoad > 0);
 
     songs.forEach((song, index) => {
-      const start = performance.now();
-
       loader.load(
         song.album_image.url,
         (texture) => {
-          if (disposed) return;
+          if (disposed) {
+            texture.dispose();
+            return;
+          }
 
-          const end = performance.now();
-          console.log(`Image ${index} loaded in ${Math.round(end - start)}ms`);
-
-          const geometry = new THREE.PlaneGeometry(planeSize, planeSize);
           const material = new THREE.MeshBasicMaterial({
             map: texture,
             side: THREE.DoubleSide,
@@ -90,7 +85,8 @@ export default function AlbumCarousel({}) {
           scene.add(plane);
 
           planes[index] = plane;
-          planeScales[index] = 1;
+          plane.userData.songIndex = index;
+          loadedPlanes.push(plane);
 
           loadedCount += 1;
           if (loadedCount >= totalToLoad) setIsLoading(false);
@@ -181,22 +177,19 @@ export default function AlbumCarousel({}) {
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
-    const onClick = (e) => {
+    // Textures can finish out of order. Only raycast meshes that are ready.
+    const getHitIndex = (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
       raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(planes);
+      const [hit] = raycaster.intersectObjects(loadedPlanes, false);
+      return hit?.object.userData.songIndex;
+    };
 
-      if (intersects.length > 0) {
-        const clickedPlane = intersects[0].object;
-        const clickedIndex = planes.indexOf(clickedPlane);
-        if (clickedIndex !== -1) {
-          console.log(`Clicked on plane ${clickedIndex}`);
-          targetIndexRef.current = clickedIndex; // ✅ always animate (no snap)
-        }
-      }
+    const onClick = (e) => {
+      const index = getHitIndex(e);
+      if (index !== undefined) targetIndexRef.current = index;
     };
 
     const onResize = () => {
@@ -212,17 +205,9 @@ export default function AlbumCarousel({}) {
         return;
       }
 
-      const rect = renderer.domElement.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(planes);
-
+      const index = getHitIndex(e);
       renderer.domElement.style.cursor =
-        intersects.length > 0 &&
-        planes.indexOf(intersects[0].object) !==
-          Math.round(scrollIndexRef.current)
+        index !== undefined && index !== Math.round(scrollIndexRef.current)
           ? "pointer"
           : "default";
     };
@@ -250,9 +235,10 @@ export default function AlbumCarousel({}) {
 
     let lastReportedIndex = -1;
 
+    let frameId;
     const animate = () => {
       if (disposed) return;
-      requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
 
       const desiredIndex = targetIndexRef.current + dragOffset;
 
@@ -327,8 +313,7 @@ export default function AlbumCarousel({}) {
             ? 1
             : THREE.MathUtils.lerp(1, scaleRatio, Math.min(distance, 1));
 
-        planeScales[i] = THREE.MathUtils.lerp(planeScales[i], targetScale, 0.1);
-        plane.scale.setScalar(planeScales[i]);
+        plane.scale.setScalar(THREE.MathUtils.lerp(plane.scale.x, targetScale, 0.1));
       });
 
       renderer.render(scene, camera);
@@ -338,6 +323,7 @@ export default function AlbumCarousel({}) {
 
     return () => {
       disposed = true;
+      cancelAnimationFrame(frameId);
 
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", onResize);
@@ -350,20 +336,12 @@ export default function AlbumCarousel({}) {
       renderer.domElement.removeEventListener("click", onClick);
       renderer.domElement.removeEventListener("mousemove", onPointerMoveCursor);
 
-      if (
-        mountRef.current &&
-        renderer.domElement.parentNode === mountRef.current
-      ) {
-        mountRef.current.removeChild(renderer.domElement);
-      }
-
-      planes.forEach((plane) => {
-        if (plane?.geometry) plane.geometry.dispose();
-        if (plane?.material?.map) plane.material.map.dispose();
-        if (plane?.material) plane.material.dispose();
-        scene.remove(plane);
+      renderer.domElement.remove();
+      loadedPlanes.forEach((plane) => {
+        plane.material.map.dispose();
+        plane.material.dispose();
       });
-
+      geometry.dispose();
       renderer.dispose();
     };
   }, [hasMounted, songs, isMobile]);

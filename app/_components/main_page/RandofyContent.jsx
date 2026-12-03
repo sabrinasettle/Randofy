@@ -86,7 +86,7 @@ function RecentSongDots({ songs, onSelectSong, isMobile }) {
   const positions = isMobile ? mobilePreviewPositions : previewPositions;
 
   return (
-    <div className="randofy-recent-dots randofy-recent-dots--collage" aria-label="Recently randomized songs">
+    <div className="randofy-recent-dots" aria-label="Recently randomized songs">
       {songs.map((song, index) => {
         const artists = createArtists(song);
         const alt = `Album cover for ${song.album_name} by ${artists}`;
@@ -99,7 +99,8 @@ function RecentSongDots({ songs, onSelectSong, isMobile }) {
             target="_blank"
             rel="noreferrer"
             key={`${song.track_id}-${index}`}
-            data-dot-index={index}
+            data-label-side={x >= 50 ? "left" : "right"}
+            data-label-above={y > 50}
             onClick={(event) => {
               event.preventDefault();
               onSelectSong(index);
@@ -142,7 +143,7 @@ function WelcomeBackHero({ spotifyUser, recentSongs, onSelectSong, isMobile }) {
     : "Start fresh, tune the filters, or let Randofy pull something unexpected from the catalog.";
 
   return (
-    <div className="randofy-home-hero randofy-home-hero--returning w-full max-w-[1120px] px-4 h-full">
+    <div className="randofy-home-hero w-full max-w-[1120px] px-4 h-full">
       <div className="randofy-home-hero__copy">
         <div className="flex flex-col gap-3">
           <p className="font-body text-heading-5 text-gray-600">
@@ -177,7 +178,6 @@ export default function RandofyContent() {
   const [filtersOpen, setFilterOpen] = useState(false);
   const [recentDetailsOpen, setRecentDetailsOpen] = useState(false);
   const [recentSelectedIndex, setRecentSelectedIndex] = useState(0);
-  const isMobile = spotifyClient.isMobile;
   const isCompactRecentLayout = useIsMobile(900);
 
   const hasContent =
@@ -221,13 +221,9 @@ export default function RandofyContent() {
   return (
     <div className="overflow-hidden min-h-dvh">
       <div
-        className={
-          isMobile
-            ? `flex flex-col h-full w-full pt-4 pb-4 relative overflow-hidden z-0`
-            : `flex h-full ${
-                musicContext.isLoading ? "w-screen" : "w-full"
-              } pt-4 pb-4 md:pt-0 md:pb-6 flex-col justify-start sm:justify-center items-center relative overflow-hidden z-0`
-        }
+        className={`relative z-0 flex h-full flex-col items-center justify-start overflow-hidden py-4 sm:justify-center md:pt-0 md:pb-6 ${
+          musicContext.isLoading ? "w-screen" : "w-full"
+        }`}
       >
         {/* Default state - centered text */}
         {!hasContent && (

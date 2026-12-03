@@ -76,7 +76,7 @@ button {
 .randofy-home-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.78fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
   gap: 40px;
   padding-top: 3rem;
@@ -92,35 +92,8 @@ button {
   gap: 24px;
 }
 
-.randofy-home-hero--returning {
-  grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.62fr);
-}
-
-.randofy-entropy-preview {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-  width: min(38vw, 430px);
-  min-width: 320px;
-  aspect-ratio: 1;
-  justify-self: center;
-  isolation: isolate;
-  overflow: visible;
-}
-
-.randofy-entropy-preview canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-
 .randofy-recent-dots {
-  position: relative;
-  z-index: 1;
-  justify-self: center;
-  width: min(31vw, 340px);
-  min-width: 280px;
-  aspect-ratio: 0.78;
-  isolation: isolate;
+  container-type: inline-size;
 }
 
 .randofy-recent-dot {
@@ -130,7 +103,7 @@ button {
   z-index: 1;
   display: block;
   width: var(--dot-size);
-  height: var(--dot-size);
+  aspect-ratio: 1;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   transition:
@@ -158,8 +131,7 @@ button {
   position: absolute;
   left: calc(100% + 10px);
   top: 50%;
-  width: 180px;
-  max-width: 42vw;
+  width: min(180px, 36cqw);
   padding: 8px 10px;
   border: 1px solid #333333;
   border-radius: 2px;
@@ -198,101 +170,22 @@ button {
   transform: translateY(-50%) translateX(0);
 }
 
-.randofy-recent-dot[data-dot-index="2"] .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="5"] .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="9"] .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="12"] .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="15"] .randofy-recent-dot__label {
+.randofy-recent-dot[data-label-side="left"] .randofy-recent-dot__label {
   left: auto;
   right: calc(100% + 10px);
-  transform: translateY(-50%) translateX(6px);
-}
-
-.randofy-recent-dot[data-dot-index="2"]:hover .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="2"]:focus-visible .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="5"]:hover .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="5"]:focus-visible .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="9"]:hover .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="9"]:focus-visible .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="12"]:hover .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="12"]:focus-visible .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="15"]:hover .randofy-recent-dot__label,
-.randofy-recent-dot[data-dot-index="15"]:focus-visible .randofy-recent-dot__label {
-  transform: translateY(-50%) translateX(0);
-}
-
-@media (max-width: 900px) {
-  .randofy-home-hero {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    align-content: center;
-    justify-items: center;
-    padding-top: 2.5rem;
-    padding-bottom: 2rem;
-  }
-
-  .randofy-home-hero__copy {
-    align-items: center;
-    order: 2;
-    gap: 14px;
-  }
-
-  .randofy-entropy-preview {
-    order: 1;
-    width: min(72vw, 330px);
-    min-width: 250px;
-  }
-
-  .randofy-recent-dots {
-    order: 1;
-    width: min(72vw, 290px);
-    min-width: 240px;
-    aspect-ratio: 0.82;
-  }
-}
-
-@media (max-width: 520px) {
-  .randofy-home-hero {
-    padding-top: 1.5rem;
-    padding-bottom: 1.25rem;
-  }
-
-  .randofy-entropy-preview {
-    width: min(72vw, 280px);
-    min-width: 220px;
-  }
-
-  .randofy-recent-dots {
-    width: min(68vw, 250px);
-    min-width: 220px;
-    aspect-ratio: 0.86;
-  }
-
-  .randofy-recent-dot__label {
-    left: 50%;
-    top: calc(100% + 8px);
-    width: 160px;
-    transform: translateX(-50%) translateY(-6px);
-  }
-
-  .randofy-recent-dot:hover .randofy-recent-dot__label,
-  .randofy-recent-dot:focus-visible .randofy-recent-dot__label {
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .randofy-recent-dot[data-dot-index] .randofy-recent-dot__label {
-    left: 50%;
-    right: auto;
-  }
 }
 
 /* Discovery artwork is available before the first song is generated. */
+.randofy-recent-dots,
 .randofy-album-preview {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
   min-width: 0;
   isolation: isolate;
+}
+
+.randofy-album-preview {
   pointer-events: none;
 }
 
@@ -310,17 +203,20 @@ button {
   object-fit: cover;
 }
 
-.randofy-home-hero,
-.randofy-home-hero--returning {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-}
-
-@media (max-width: 900px) {
-  .randofy-home-hero,
-  .randofy-home-hero--returning {
+@media (width < 900px) {
+  .randofy-home-hero {
     grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
   }
 
+  .randofy-home-hero__copy {
+    align-items: center;
+    order: 2;
+    gap: 14px;
+  }
+
+  .randofy-recent-dots,
   .randofy-album-preview {
     order: 1;
     width: min(82vw, 340px, 44svh);
@@ -343,22 +239,37 @@ button {
     padding-bottom: 1rem;
     gap: 16px;
   }
+
+  .randofy-recent-dot:is(:hover, :focus-visible) .randofy-recent-dot__label {
+    transform: none;
+  }
+
+  .randofy-recent-dot .randofy-recent-dot__label {
+    width: min(160px, 56cqw);
+    left: 0;
+    top: calc(100% + 6px);
+    transform: none;
+  }
+
+  .randofy-recent-dot[data-label-side="left"] .randofy-recent-dot__label {
+    right: 0;
+  }
+
+  .randofy-recent-dot[data-label-above="true"] .randofy-recent-dot__label {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
 }
 
-.randofy-recent-dots--collage {
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 1;
-}
+/* Let shorter screens scroll the collage clear of the navigation. */
+@media (width < 900px) and (max-height: 700px) {
+  main:has(.randofy-home-hero) {
+    height: auto;
+    min-height: 100svh;
+    padding-top: 4rem;
+  }
 
-.randofy-recent-dots--collage .randofy-recent-dot {
-  height: auto;
-  aspect-ratio: 1;
-}
-
-@media (max-width: 900px) {
-  .randofy-recent-dots--collage {
-    width: min(82vw, 340px, 44svh);
-    aspect-ratio: 2;
+  main:has(.randofy-home-hero) > .min-h-dvh {
+    min-height: auto;
   }
 }

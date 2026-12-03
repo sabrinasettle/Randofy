@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useToast } from "./toast-context";
-import { useIsMobile } from "../_hooks/useIsMobile";
 
 const SpotifyContext = React.createContext(null);
 
@@ -20,7 +19,6 @@ export function SpotifyClientProvider({ children }) {
   const [error, setError] = useState(null);
 
   const { showToast } = useToast();
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     const auth = JSON.parse(localStorage.getItem("auth"));
