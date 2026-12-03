@@ -149,9 +149,11 @@ function WelcomeBackHero({ spotifyUser, recentSongs, onSelectSong, isMobile }) {
             {name ? `Welcome back, ${name}` : "Welcome back"}
           </p>
           <h1 className="font-body text-display-2 text-gray-700 text-left transition-all duration-200">
-            {hasRecentSongs
-              ? "Pick up where the last shuffle left off."
-              : "Find your next favorite song."}
+            {hasRecentSongs ? (
+              <>Pick up where the last shuffle left&nbsp;off.</>
+            ) : (
+              "Find your next favorite song."
+            )}
           </h1>
           <p className="font-body text-body-lg text-gray-600 max-w-[560px] md:text-left">
             {bodyText}
@@ -245,14 +247,19 @@ export default function RandofyContent() {
                       Find your next favorite song.
                     </h1>
                     <p className="font-body text-body-lg text-gray-600 max-w-[560px] text-center md:text-left">
-                      Generate unexpected songs from Spotify's catalog, tune
-                      filters by genre and audio features, and save the tracks
-                      worth replaying.
+                      <span className="md:hidden">Shuffle through Spotify’s catalog.</span>
+                      <span className="hidden md:inline">
+                        Generate unexpected songs from Spotify's catalog, tune
+                        filters by genre and audio features, and save the tracks
+                        worth replaying.
+                      </span>
                     </p>
                   </div>
-
-                  <p className="font-mono text-caption text-gray-500 uppercase">
-                    choose filters or let randomness lead you to new finds
+                  <p className="font-mono text-caption text-gray-500 uppercase text-center md:text-left">
+                    <span className="md:hidden">Set filters or shuffle.</span>
+                    <span className="hidden md:inline">
+                      choose filters or let randomness lead you to new finds
+                    </span>
                   </p>
                 </div>
 

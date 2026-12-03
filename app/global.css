@@ -181,11 +181,15 @@ button {
     z-index 0ms;
 }
 
+.randofy-recent-dot:nth-child(even) {
+  --cover-tilt: 3deg;
+}
+
 .randofy-recent-dot:hover .randofy-recent-dot__image,
 .randofy-recent-dot:focus-visible .randofy-recent-dot__image {
   border-color: #b2b2b2;
   border-radius: 3px;
-  transform: rotate(-3deg);
+  transform: rotate(var(--cover-tilt, -3deg));
 }
 
 .randofy-recent-dot:hover .randofy-recent-dot__label,
